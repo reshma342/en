@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reshma & Ali – Final Memory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:#000;
+  color:#eaeaea;
+  font-family:'Inter',sans-serif;
+  overflow:hidden;
+}
+
+/* cinematic darkness */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at center,transparent 20%,rgba(0,0,0,0.95));
+  z-index:1;
+}
+
+/* glow */
+.glow{
+  position:fixed;
+  width:600px;
+  height:600px;
+  filter:blur(160px);
+  opacity:0.12;
+  border-radius:50%;
+}
+.glow.pink{background:#ff2d55;top:-150px;left:-150px;}
+.glow.blue{background:#4da3ff;bottom:-150px;right:-150px;}
+
+/* rain */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:2;
+  opacity:0.35;
+}
+
+/* scene container */
+.scene{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+  padding:30px;
+  opacity:0;
+  transition:2s ease;
+  z-index:3;
+}
+
+.scene.active{
+  opacity:1;
+}
+
+h1,h2{
+  font-family:'Playfair Display',serif;
+}
+
+h1{
+  font-size:4rem;
+  background:linear-gradient(90deg,#fff,#aaa);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+p{
+  max-width:700px;
+  margin-top:20px;
+  line-height:1.8;
+  color:#bbb;
+  font-size:1.1rem;
+}
+
+/* whatsapp style message */
+.chat{
+  position:fixed;
+  bottom:40px;
+  right:30px;
+  max-width:260px;
+  background:#111;
+  padding:15px;
+  border-radius:12px;
+  border:1px solid #333;
+  font-size:0.9rem;
+  display:none;
+  z-index:5;
+}
+
+/* start screen */
+.start{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:10;
+}
+
+.start h2{
+  font-size:2rem;
+}
+
+button{
+  margin-top:20px;
+  padding:12px 25px;
+  border:1px solid #555;
+  background:transparent;
+  color:#fff;
+  cursor:pointer;
+  border-radius:10px;
+}
+
+/* fade animation */
+.fade{
+  animation:fade 2s ease forwards;
+}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow pink"></div>
+<div class="glow blue"></div>
+<div class="overlay"></div>
+
+<canvas id="rain"></canvas>
+
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- START -->
+<div class="start" id="start">
+  <h2>Reshma & Ali</h2>
+  <button onclick="startFilm()">Start Story</button>
+</div>
+
+<!-- SCENES -->
+<div class="scene" id="s1">
+  <h1>14 June 2024</h1>
+  <p>Aam ke ped ke niche pheli bar bat, isi sham humne no exchange kiya ap k gar.</p>
+</div>
+
+<div class="scene" id="s2">
+  <h2>Ek Message</h2>
+  <p>Ek simple chat… aur zindagi badal gayi.</p>
+</div>
+
+<div class="scene" id="s3">
+  <h2>Door Hone Ki Koshish</h2>
+  <p>Hum door jana chahte the… par dil nahi maana, Truecaller ka sahara.</p>
+</div>
+
+<div class="scene" id="s4">
+  <h2>Khamoshi</h2>
+  <p>Khamoshi bhi ab humari baatein samajhne lagi thi.</p>
+</div>
+
+<div class="scene" id="s5">
+  <h2>Final Thought</h2>
+  <p id="typing"></p>
+</div>
+
+<div class="scene" id="s6">
+  <h1>04 May 2026(689)</h1>
+  <p>Kabhi kabhi pyaar… jeet nahi, yaad ban jata hai.</p>
+</div>
+
+<!-- CHAT POPUP -->
+<div class="chat" id="chat">
+  Shayad hum ek dusre ke liye the…<br>
+  par ek saath nahi.
+</div>
+
+<script>
+
+let scenes=document.querySelectorAll(".scene");
+let i=0;
+
+/* START FILM */
+function startFilm(){
+  document.getElementById("start").style.display="none";
+  document.getElementById("music").play();
+  playScene();
+}
+
+/* SCENE FLOW (AUTO DIRECTOR MODE) */
+function playScene(){
+  if(i>0) scenes[i-1].classList.remove("active");
+  if(i<scenes.length){
+    scenes[i].classList.add("active");
+
+    if(i===4) typeText();
+    if(i===5) showChat();
+
+    setTimeout(()=>{
+      i++;
+      playScene();
+    },6000); // scene duration
+  }
+}
+
+/* TYPING */
+const text=`Hum baar baar toot ke jude...
+par har baar thoda kam ho gaye.
+
+Aur aaj...
+main tumhe nahi,
+apni khamoshi ko choose kar raha hoon.`;
+
+let t=0;
+function typeText(){
+  if(t<text.length){
+    document.getElementById("typing").innerHTML+=text[t++];
+    setTimeout(typeText,40);
+  }
+}
+
+/* CHAT */
+function showChat(){
+  setTimeout(()=>{
+    document.getElementById("chat").style.display="block";
+  },2000);
+}
+
+/* RAIN */
+const c=document.getElementById("rain");
+const ctx=c.getContext("2d");
+c.width=innerWidth;
+c.height=innerHeight;
+
+let drops=[];
+for(let i=0;i<200;i++){
+  drops.push({x:Math.random()*c.width,y:Math.random()*c.height,l:10+Math.random()*15,s:2+Math.random()*4});
+}
+
+function rain(){
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.strokeStyle="rgba(255,255,255,0.25)";
+  for(let d of drops){
+    ctx.beginPath();
+    ctx.moveTo(d.x,d.y);
+    ctx.lineTo(d.x,d.y+d.l);
+    ctx.stroke();
+    d.y+=d.s;
+    if(d.y>c.height){d.y=-20;d.x=Math.random()*c.width;}
+  }
+  requestAnimationFrame(rain);
+}
+rain();
+
+</script>
+
+</body>
+</html>
